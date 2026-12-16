@@ -64,13 +64,16 @@
       })();
     }
     setInterval(function(){
+      // Load the crossfade twin only near the seam — preloading both
+      // players up front starved the first film and the ride sat still.
+      if (front.duration && front.currentTime >= front.duration - 7) preload(back);
       if (!fading && front.duration && front.currentTime > 0 && front.currentTime >= front.duration - 1.6) swap();
-      btn.style.display = (front.paused && !fading) ? 'block' : 'none';
+      if (!fading && front.paused && front.readyState >= 2 && !document.hidden) tryPlay(front);
+      btn.style.display = (front.paused && front.readyState >= 2 && !fading) ? 'block' : 'none';
     }, 400);
     btn.addEventListener('click', function(){ tryPlay(front); });
     A.src = 'ride.mp4';
     front.style.opacity = '1'; back.style.opacity = '0';
-    preload(B);
     tryPlay(A);
     // Tap the scene: if the ride has not started (autoplay blocked inside
     // the Rides page frame), the tap STARTS it. Once playing, a tap closes.
